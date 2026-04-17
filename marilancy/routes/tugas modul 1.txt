@@ -1,0 +1,29 @@
+17/04/2026 
+Weekly Report
+Senin:
+- Kerjain PBI KF-03 Membuat Proyek (PROJ-23) - Revisi Usecase, Tabel Fungsional, dan Usecase Scenario di proposal -- Aura
+- Kerjain PBI KF-03 Kelola Data Proyek (PROJ-31) - Revisi Timeline Pengembangan -- Arga
+
+Selasa: 
+- Kerjain PBI KF-06 Melihat pelamar (PROJ-26) dan PBI KF-03 Mengelola Proyek (PROJ-33) -- Danu
+- Kerjain PBI KF-09 Melihat Status Lamaran (PROJ-25) -- Rania
+
+Rabu: 
+- Kerjain PBI KF-11 Melihat Detail Proyek (PROJ-34) -- Aura
+
+Kamis: 
+- Kerjain PBI KF-05 Mengajukan Lamaran (PROJ-36) -- Fadhil
+- Kerjain PBI KF-07 Menyeleksi Pelamar (PROJ-37) -- Aura
+
+Jumat: 
+- Diskusi singkat sebelum mengumpulkan weekly report -- Semua
+- Pengumpulan Weekly Report di Slack -- Arga
+
+kendala : 
+- Kurang paham terkait commit framework di github
+
+Solusi : 
+- Commit dilakukan bersama sama dengan berkomunikasi via discord
+
+
+evidence screenshot jira :

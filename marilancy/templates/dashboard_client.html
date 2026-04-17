@@ -1,0 +1,461 @@
+<!-- Author: Hanif -->
+<!-- PBI: KF-13 -->
+<!-- Sprint: Sprint 1 -->
+<link rel="stylesheet" href="/static/css/style.css?v=<?= timestamp ?>">
+
+<nav class="navbar-custom">
+  <div class="navbar-inner">
+    <a class="logo" href="/client">MariLancy</a>
+    
+    <div class="nav-menu" id="navbarNav">
+      <ul>
+        <li><a class="nav-link-underline" href="/client">Dashboard</a></li>
+        <li><a class="nav-link-underline" href="#projects">Projects</a></li>
+        <li><a class="nav-link-underline" href="#jobs">Jobs</a></li>
+        <li><a class="nav-link-underline" href="#message">Messages</a></li>
+      </ul>
+    </div>
+    <div class="profile-box" onclick="goProfile()">
+      <img id="profile_img"
+        src="https://ui-avatars.com/api/?name=User"
+        class="profile-img">
+    </div>
+
+    <button id="logoutBtn"
+      onclick="logout()"
+      class="ml-4 px-4 py-2 bg-red-500 hover:bg-red-600 rounded-xl text-white text-sm hidden">
+      Logout
+    </button>
+  </div>
+</nav>
+
+<section class="section-padding" id="dashboard">
+  <div class="card-form">
+
+    <h2>Post Job</h2>
+
+    <div class="form-grid">
+
+      <input id="judul" placeholder="Judul Pekerjaan">
+
+      <select id="kategori">
+        <option value="">Pilih Kategori</option>
+        <option>Management</option>
+        <option>Finance</option>
+        <option>Photography</option>
+        <option>IT</option>
+        <option>Design</option>
+        <option>Researcher</option>
+        <option>Marketing</option>
+        <option>Analyst</option>
+        <option>Content Creator</option>
+      </select>
+
+      <textarea id="job_desc" placeholder="Deskripsi Pekerjaan"></textarea>
+
+      <input id="kebutuhan_proyek" placeholder="Kebutuhan Proyek">
+      <input id="kebutuhan_skill" placeholder="Kebutuhan Skill">
+
+      <select id="status">
+        <option value="">Pilih Status Lowongan</option>
+        <option value="dibuka">Dibuka</option>
+        <option value="ditutup">Ditutup</option>
+      </select>
+
+      <select id="budget">
+        <option value="">Pilih Budget</option>
+        <option value="100000-300000">100000 - 300000</option>
+        <option value="300000-500000">300000 - 500000</option>
+        <option value="500000-700000">500000 - 700000</option>
+        <option value="700000-1000000">700000 - 1000000</option>
+        <option value="1000000">1000000+</option>
+      </select>
+
+      <select id="level">
+        <option value="">Pilih Level</option>
+        <option>Entry</option>
+        <option>Junior</option>
+        <option>Midlevel</option>
+        <option>Senior</option>
+      </select>
+
+      <select id="tipe">
+        <option value="">Pilih Tipe</option>
+        <option>Hybrid</option>
+        <option>Remote</option>
+        <option>On-site</option>
+      </select>
+
+      <input id="lokasi_pelaksanaan" placeholder="Lokasi">
+
+      <div>
+        <label><input type="checkbox" value="Design" class="tags"> Design</label>
+        <label><input type="checkbox" value="Analytic" class="tags"> Analytic</label>
+        <label><input type="checkbox" value="Communication" class="tags"> Communication</label>
+        <label><input type="checkbox" value="Computer" class="tags"> Computer</label>
+        <label><input type="checkbox" value="Business" class="tags"> Business</label>
+        <label><input type="checkbox" value="Research" class="tags"> Research</label>
+        <label><input type="checkbox" value="Finance" class="tags"> Finance</label>
+        <label><input type="checkbox" value="Marketing" class="tags"> Marketing</label>
+      </div>
+
+      <input id="share_job" placeholder="Share Job">
+
+      <select id="batas_pendidikan">
+        <option value="">Pilih Pendidikan</option>
+        <option>SMA/SMK</option>
+        <option>D1</option>
+        <option>D2</option>
+        <option>D3</option>
+        <option>D4</option>
+        <option>S1</option>
+        <option>S2</option>
+        <option>S3</option>
+      </select>
+
+      <select id="pengalaman_kerja">
+        <option value="">Pilih Pengalaman</option>
+        <option>1 Tahun</option>
+        <option>2 Tahun</option>
+        <option>3 Tahun</option>
+        <option>4 Tahun</option>
+        <option>5+ Tahun</option>
+      </select>
+
+    </div>
+
+    <br>
+    <button onclick="createJob()">Post Job</button>
+  </div>
+</section>
+
+
+<section class="section-padding" id="jobs">
+  <div class="card-form">
+    <h2>Daftar Job</h2>
+    <div id="jobList"></div>
+  </div>
+</section>
+
+<script>
+
+const token = localStorage.getItem("token")
+const role = localStorage.getItem("role")
+
+console.log("🔐 TOKEN:", token)
+console.log("👤 ROLE:", role)
+
+
+if (!token) {
+  alert("Silakan login dulu")
+  window.location.href = "/"
+}
+
+
+if (role !== "client") {
+  alert("Akses ditolak (bukan client)")
+  window.location.href = "/"
+}
+
+
+function checkAuthUI() {
+  const logoutBtn = document.getElementById("logoutBtn")
+  logoutBtn.classList.remove("hidden")
+}
+checkAuthUI()
+
+
+function logout() {
+  localStorage.clear()
+  alert("Berhasil logout")
+  window.location.href = "/"
+}
+
+
+function goProfile() {
+  window.location.href = "/client/profile/view"
+}
+
+
+async function safeFetch(url, options = {}) {
+  const res = await fetch(url, options)
+
+  console.log("🌐 STATUS:", res.status)
+
+  if (res.status === 401) {
+    alert("Session habis, login ulang")
+    localStorage.clear()
+    window.location.href = "/"
+    return null
+  }
+
+  if (res.status === 403) {
+    alert("Akses ditolak")
+    window.location.href = "/"
+    return null
+  }
+
+  const text = await res.text()
+  console.log("📩 RAW:", text)
+
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
+
+
+async function loadProfileMini() {
+  const data = await safeFetch("/client/profile", {
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  })
+
+  if (!data) return
+
+ 
+  localStorage.setItem("client_id", data.ID)
+
+  document.getElementById("profile_img").src =
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(data.nama || "User")}`
+}
+
+loadProfileMini()
+
+
+const navLinks = document.querySelectorAll(".nav-menu a");
+
+navLinks.forEach(link => {
+  link.addEventListener("click", function () {
+    navLinks.forEach(l => l.classList.remove("active"));
+    this.classList.add("active");
+  });
+});
+
+
+async function createJob() {
+
+
+  const selectedTags = Array.from(document.querySelectorAll(".tags:checked"))
+    .map(el => el.value)
+
+  const data = {
+    judul: document.getElementById("judul").value,
+    job_desc: document.getElementById("job_desc").value,
+    kebutuhan_proyek: document.getElementById("kebutuhan_proyek").value,
+    kebutuhan_skill: document.getElementById("kebutuhan_skill").value,
+    status: document.getElementById("status").value,
+    kategori: document.getElementById("kategori").value,
+    budget: document.getElementById("budget").value,
+    batas_pendidikan: document.getElementById("batas_pendidikan").value,
+    pengalaman_kerja: document.getElementById("pengalaman_kerja").value,
+    tipe: document.getElementById("tipe").value,
+    lokasi_pelaksanaan: document.getElementById("lokasi_pelaksanaan").value,
+
+   
+    tags: selectedTags,
+
+    share_job: document.getElementById("share_job").value,
+    level: document.getElementById("level").value
+  }
+
+  const result = await safeFetch("/client/jobs", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify(data)
+  })
+
+  if (!result) return
+
+  alert("Job berhasil diposting")
+  loadJobs()
+}
+
+async function loadJobs() {
+  const data = await safeFetch("/jobs")
+
+  if (!data) {
+    document.getElementById("jobList").innerHTML =
+      "<p>Gagal memuat data job</p>"
+    return
+  }
+
+  const jobs = Array.isArray(data) ? data : (data.data || [])
+
+
+console.log("ALL JOBS:", jobs)
+
+  const activeJobs = []
+  const deletedJobs = []
+
+  jobs.forEach(job => {
+    if (job.status === "dihapus") {
+      deletedJobs.push(job)
+    } else {
+      activeJobs.push(job)
+    }
+  })
+
+  let html = ""
+
+ 
+  html += `<h3 style="margin:10px 0;">🟢 Job Aktif</h3>`
+
+  activeJobs.forEach(job => {
+    const jobOwnerId = Number(job.client_id || job.client?.id || 0)
+    const myClientId = Number(localStorage.getItem("client_id") || 0)
+
+
+    console.log("JOB:", job)
+    console.log("job.client_id:", job.client_id)
+    console.log("job.client:", job.client)
+    console.log("MY ID:", myClientId)
+    const isOwner = jobOwnerId === myClientId
+    const hasApplicant = (job.applications_count || 0) > 0
+
+    html += `
+      <div class="job-card">
+        <div class="job-info">
+          <h3>${job.judul || "-"}</h3>
+          <p><b>${job.client?.nama_client || "-"}</b></p>
+
+          <div class="job-meta">
+            <span class="meta-item">${job.status || ""}</span>
+
+            <span class="meta-item">
+              ${job.applications_count || 0} Pelamar
+            </span>
+            
+            ${hasApplicant
+              ? `<span class="meta-item" style="background:#fbbf24;">ADA PELAMAR</span>`
+              : ""
+            }
+
+            <span class="meta-item">${job.kategori || ""}</span>
+            <span class="meta-item">${job.level || ""}</span>
+          </div>
+
+          <p style="margin-top:10px; font-size:12px; color:#666;">
+            Budget: ${job.budget?.toLocaleString() || 0} | Lokasi: ${job.lokasi_pelaksanaan || ""}
+          </p>
+        </div>
+
+        <div class="job-actions">
+          <button onclick="goDetail(${job.id})">Detail</button>
+
+          ${isOwner ? `
+            <button onclick="goApplicants(${job.id})">
+              Pendaftar
+            </button>
+
+            <button onclick="deleteJob(${job.id})">
+              ${hasApplicant ? "Close Job" : "Delete"}
+            </button>
+          ` : ``}
+        </div>
+      </div>
+    `
+  })
+
+
+  html += `<h3 style="margin:20px 0 10px; color:red;">🗑 Job Tidak Aktif</h3>`
+
+  deletedJobs.forEach(job => {
+    html += `
+      <div class="job-card" style="opacity:0.6;">
+        <div class="job-info">
+          <h3>${job.judul || "-"}</h3>
+
+          <div class="job-meta">
+            <span class="meta-item" style="background:#fca5a5;">DIHAPUS</span>
+          </div>
+        </div>
+
+        <div class="job-actions">
+          <button disabled style="opacity:0.5;">Detail</button>
+          <button disabled style="opacity:0.5;">Deleted</button>
+        </div>
+      </div>
+    `
+  })
+
+  document.getElementById("jobList").innerHTML = html
+}
+
+
+function goDetail(id) {
+  window.location.href = "/job/detail?id=" + id
+}
+
+function goApplicants(id) {
+  window.location.href = "/client/applicants?id=" + id
+}
+
+
+async function deleteJob(id) {
+  const result = await safeFetch("/client/jobs/" + id, {
+    method: "DELETE",
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  })
+
+  if (!result) return
+
+  alert("Job berhasil dihapus")
+  loadJobs()
+}
+
+
+loadJobs()
+</script>
+
+<div class="footer">
+  <div class="footer-container">
+
+    <div class="footer-col">
+      <h2>MariLancy</h2>
+      <p>
+        MariLancy adalah platform freelance yang menghubungkan mahasiswa dan talenta pemula dengan klien untuk mendapatkan pengalaman kerja nyata serta membangun portofolio melalui proyek digital.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Tentang Kami</h4>
+      <ul>
+        <li>Tentang Platform</li>
+        <li>Tim Pengembang</li>
+        <li>Partners</li>
+        <li>Untuk Freelancer</li>
+        <li>Untuk Klien</li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Kategori Proyek</h4>
+      <ul>
+        <li>Desain Grafis</li>
+        <li>Web Development</li>
+        <li>Content Writing</li>
+        <li>Social Media</li>
+        <li>Video Editing</li>
+        <li>Data Entry</li>
+        <li>Digital Marketing</li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Dapatkan Info Proyek Terbaru</h4>
+      <p>Dapatkan update proyek terbaru dan kesempatan freelance langsung ke email kamu.</p>
+      <input type="email" placeholder="Email Address" class="footer-input">
+      <button class="footer-btn">Kirim</button>
+    </div>
+
+  </div>
+</div>

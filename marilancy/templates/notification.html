@@ -1,0 +1,100 @@
+<!-- Author: Danu -->
+<!-- PBI: KF-16 -->
+<!-- Sprint: Sprint 2 -->
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="/static/css/style.css?v=<?= timestamp ?>">
+<meta charset="UTF-8">
+<title>Notifikasi</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="max-w-4xl mx-auto mt-10">
+
+  <h1 class="text-2xl font-bold mb-6">🔔 Notifikasi</h1>
+
+  <div id="notifList" class="space-y-4"></div>
+
+</div>
+
+<script>
+
+const token = localStorage.getItem("token")
+
+if (!token) {
+  alert("Login dulu")
+  window.location.href = "/"
+}
+
+async function loadNotifications() {
+
+  const res = await fetch("/freelancer/applications", {
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  })
+
+  const data = await res.json()
+
+  let html = ""
+
+  data.forEach(app => {
+
+    if (app.status === "pending") return
+
+    const job = app.job || {}
+
+    let color = "bg-gray-200"
+    let text = "Status diupdate"
+
+    if (app.status === "accepted") {
+      color = "bg-green-100 text-green-700"
+      text = "🎉 Kamu diterima!"
+    }
+
+    if (app.status === "rejected" || app.status === "declined") {
+      color = "bg-red-100 text-red-700"
+      text = "❌ Lamaran ditolak"
+    }
+
+    if (app.status === "withdrawn") {
+      color = "bg-yellow-100 text-yellow-700"
+      text = "⚠ Kamu mengundurkan diri"
+    }
+
+    html += `
+      <div 
+        onclick="openApplication(${app.job_id}, ${app.id ? app.id : app.job_id})"
+        class="p-4 rounded shadow cursor-pointer hover:scale-[1.01] transition ${color}">
+        
+        <p class="font-bold">${job.judul || "-"}</p>
+        <p class="text-sm">${text}</p>
+
+        <p class="text-xs text-gray-400 mt-1">
+          Klik untuk lihat detail lamaran
+        </p>
+
+      </div>
+    `
+  })
+
+  document.getElementById("notifList").innerHTML =
+    html || "<p class='text-gray-500'>Belum ada notifikasi</p>"
+}
+
+
+function openApplication(jobId, appId) {
+
+  window.location.href = `/freelancer/profile/view?tab=history&job=${jobId}&app=${appId}`
+}
+
+loadNotifications()
+
+</script>
+
+</body>
+</html>
